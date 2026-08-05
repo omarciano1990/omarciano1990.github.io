@@ -3,78 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>¿Cómo estás hoy?</title>
+<title>¿Cómo estás hoy? — NERV</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-mood="feliz">
+<div class="scanlines"></div>
 <div class="bg-glow"></div>
 
 <header class="topbar">
-  <h1>¿Cómo estás hoy?</h1>
+  <div class="brand">
+    <span class="brand-mark">NERV</span>
+    <span class="brand-sub">特務機関 ネルフ</span>
+  </div>
+  <h1>¿Cómo estás hoy?<em>パイロット同期</em></h1>
   <div class="topbar-actions">
     <span id="clock" class="clock">--:--</span>
-    <button id="miniBtn" class="ghost-btn" title="Abrir ventana flotante con los ojos del robot">Ventana flotante</button>
+    <button id="miniBtn" class="ghost-btn" title="Abrir ventana flotante con los ojos del robot">MONITOR AUXILIAR</button>
   </div>
 </header>
+<div class="stripe"></div>
 
 <main class="layout">
   <section class="card robot-card">
+    <div class="panel-head"><span>UNIDAD-01</span><em>初号機</em></div>
     <div id="robotStage" class="robot-stage">
+      <div class="hud-frame"><i></i><i></i><i></i><i></i></div>
       <div class="robot">
         <div class="antenna"><span class="antenna-ball"></span></div>
         <div class="head">
-          <div class="eyes">
-            <div class="eye" id="eyeL"><div class="pupil"><span class="shine"></span></div><div class="lid top"></div><div class="lid bottom"></div><div class="tear"></div></div>
-            <div class="eye" id="eyeR"><div class="pupil"><span class="shine"></span></div><div class="lid top"></div><div class="lid bottom"></div><div class="tear"></div></div>
+          <div class="visor">
+            <div class="eye" id="eyeL"></div>
+            <div class="eye" id="eyeR"></div>
           </div>
-          <div class="mouth"></div>
+          <div class="grill"><i></i><i></i><i></i><i></i><i></i></div>
         </div>
+        <div class="neck"></div>
         <div class="body">
           <div class="chest-light"></div>
+          <div class="vents"><i></i><i></i><i></i></div>
         </div>
       </div>
     </div>
     <p id="robotSays" class="robot-says">Cuéntame cómo te sientes hoy.</p>
     <div class="load-readout">
-      <span>Carga de trabajo</span>
+      <span>TASA DE SINCRONIZACIÓN</span>
       <strong id="loadReadout">50%</strong>
     </div>
   </section>
 
   <section class="card">
-    <h2>Estado de ánimo</h2>
+    <div class="panel-head"><span>Patrón anímico</span><em>感情パターン</em></div>
     <div id="moodGrid" class="mood-grid"></div>
 
-    <h2 class="mt">Carga de trabajo</h2>
+    <div class="panel-head mt"><span>Carga de trabajo</span><em>負荷レベル</em></div>
     <input id="loadRange" class="range" type="range" min="0" max="100" step="5" value="50">
-    <div class="range-labels"><span>Ligera</span><span>Media</span><span>Al tope</span></div>
+    <div class="range-labels"><span>MÍNIMA</span><span>NOMINAL</span><span>CRÍTICA</span></div>
     <p id="loadAdvice" class="advice">Todo bajo control.</p>
   </section>
 
   <section class="card">
-    <h2>Pendientes</h2>
+    <div class="panel-head"><span>Pendientes</span><em>任務リスト</em></div>
     <form id="todoForm" class="todo-form">
-      <input id="todoText" type="text" placeholder="¿Qué tienes pendiente?" required maxlength="120">
+      <input id="todoText" type="text" placeholder="DESCRIPCIÓN DE LA MISIÓN" required maxlength="120">
       <input id="todoTime" type="time" required>
-      <button class="primary-btn" type="submit">Agregar</button>
+      <button class="primary-btn" type="submit">REGISTRAR</button>
     </form>
     <ul id="todoList" class="todo-list"></ul>
-    <p id="emptyMsg" class="empty">Sin pendientes por ahora.</p>
+    <p id="emptyMsg" class="empty">SIN MISIONES ACTIVAS</p>
   </section>
 </main>
 
 <div id="alertOverlay" class="alert-overlay" hidden>
   <div class="alert-box">
+    <div class="alert-jp">警告</div>
     <div class="alert-robot">
       <div class="alert-eyes"><span></span><span></span></div>
     </div>
-    <p class="alert-kicker">¡Pendiente en su hora!</p>
+    <p class="alert-kicker">Alerta — misión en su hora</p>
     <h3 id="alertText">Pendiente</h3>
     <p id="alertTime" class="alert-time"></p>
     <div class="alert-actions">
-      <button id="hiFiveBtn" class="hifive-btn">🖐️ ¡Chócalas!</button>
-      <button id="doneBtn" class="primary-btn" disabled>Completado</button>
-      <button id="snoozeBtn" class="ghost-btn">Posponer 5 min</button>
+      <button id="hiFiveBtn" class="hifive-btn">SINCRONIZAR ✋</button>
+      <button id="doneBtn" class="primary-btn" disabled>MISIÓN CUMPLIDA</button>
+      <button id="snoozeBtn" class="ghost-btn">POSPONER 5 MIN</button>
     </div>
     <p id="hiFiveHint" class="hint">Primero chócalas con el robot para poder marcarlo como completado.</p>
   </div>

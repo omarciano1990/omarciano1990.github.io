@@ -57,88 +57,96 @@ body[data-mood="nervioso"] {--mood:#a259ff;--mood-soft:#c79bff;--mood-deep:#6a2b
 .card h2{margin:0 0 12px;font-size:17px;color:var(--muted);text-transform:uppercase;letter-spacing:1.4px}
 .mt{margin-top:22px}
 
-/* ---------- Robot ---------- */
-.robot-stage{width:100%;display:flex;justify-content:center;padding:10px 0 0}
+/* ---------- Robot (mecánico / minimalista) ---------- */
+.robot-stage{width:100%;display:flex;justify-content:center;padding:12px 0 0}
 .robot{display:flex;flex-direction:column;align-items:center}
-.antenna{width:4px;height:34px;background:var(--mood-soft);border-radius:4px;position:relative}
+.antenna{width:3px;height:26px;background:#5b6480;position:relative}
 .antenna-ball{
-  position:absolute;top:-13px;left:50%;transform:translateX(-50%);
-  width:16px;height:16px;border-radius:50%;background:var(--mood);
-  box-shadow:0 0 18px var(--mood);animation:pulse 2s infinite ease-in-out;
+  position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+  width:9px;height:9px;background:var(--mood);
+  box-shadow:0 0 12px var(--mood);animation:blip 2.4s infinite ease-in-out;
 }
-@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.25)}}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
 .head{
-  width:290px;height:210px;border-radius:42px;
-  background:linear-gradient(160deg,#2b3150,#1b2038);
-  border:3px solid var(--mood);
-  box-shadow:0 0 45px color-mix(in srgb, var(--mood) 45%, transparent), inset 0 0 30px rgba(0,0,0,.5);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
-  transition:border-color .5s ease, box-shadow .5s ease;
+  width:280px;height:180px;border-radius:14px;
+  background:linear-gradient(180deg,#2a3047 0%,#1c2133 60%,#171b2a 100%);
+  border:1px solid #3a4260;
+  box-shadow:0 0 0 1px rgba(255,255,255,.03) inset, 0 14px 30px rgba(0,0,0,.45);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  position:relative;
 }
-.eyes{display:flex;gap:34px}
+.head::before,.head::after{
+  content:'';position:absolute;top:22px;width:6px;height:52px;border-radius:2px;
+  background:#232941;border:1px solid #39405c;
+}
+.head::before{left:-8px}
+.head::after{right:-8px}
+.visor{
+  width:216px;height:74px;border-radius:8px;
+  background:#070a14;border:1px solid #333b57;
+  display:flex;align-items:center;justify-content:center;gap:26px;
+  box-shadow:inset 0 0 22px rgba(0,0,0,.9);
+  overflow:hidden;position:relative;
+}
+.visor::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);
+}
 .eye{
-  position:relative;width:84px;height:84px;border-radius:50%;
-  background:#0b0e1c;overflow:hidden;
-  box-shadow:inset 0 0 16px rgba(0,0,0,.9);
-  transition:transform .45s ease, border-radius .45s ease, height .45s ease, width .45s ease;
+  width:70px;height:26px;border-radius:3px;
+  background:var(--mood);
+  box-shadow:0 0 18px var(--mood), 0 0 42px color-mix(in srgb, var(--mood) 55%, transparent);
+  transition:height .35s ease, width .35s ease, transform .35s ease, opacity .35s ease, border-radius .35s ease;
 }
-.pupil{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:58px;height:58px;border-radius:50%;
-  background:radial-gradient(circle at 34% 30%, var(--mood-soft), var(--mood) 55%, var(--mood-deep));
-  box-shadow:0 0 26px var(--mood);
-  transition:all .45s ease;
-}
-.shine{position:absolute;top:12px;left:14px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.85)}
-.lid{position:absolute;left:-10%;width:120%;height:0;background:#151a2e;transition:height .35s ease, transform .45s ease}
-.lid.top{top:0}
-.lid.bottom{bottom:0}
-.tear{
-  position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);
-  width:12px;height:16px;border-radius:0 60% 60% 60%;background:#8fd0ff;opacity:0;
-}
-.mouth{
-  width:96px;height:14px;border-radius:0 0 40px 40px;
-  background:var(--mood);opacity:.9;transition:all .45s ease;
-}
+.grill{display:flex;gap:5px;align-items:flex-end;height:14px}
+.grill i{width:5px;height:5px;background:#3d4562;border-radius:1px;transition:height .35s ease, background .35s ease}
+.neck{width:56px;height:12px;background:#232941;border:1px solid #39405c;border-top:none;border-radius:0 0 4px 4px}
 .body{
-  margin-top:-6px;width:180px;height:70px;border-radius:22px 22px 30px 30px;
-  background:linear-gradient(160deg,#262c48,#161b2f);
-  border:3px solid color-mix(in srgb, var(--mood) 70%, transparent);
-  display:flex;align-items:center;justify-content:center;
+  width:200px;height:64px;border-radius:10px 10px 6px 6px;
+  background:linear-gradient(180deg,#252b42,#191e2f);
+  border:1px solid #3a4260;
+  display:flex;align-items:center;justify-content:center;gap:18px;
 }
-.chest-light{width:26px;height:26px;border-radius:50%;background:var(--mood);box-shadow:0 0 22px var(--mood);animation:pulse 2.6s infinite}
-.robot-says{margin:0;text-align:center;font-size:18px;min-height:26px}
+.chest-light{
+  width:14px;height:14px;border-radius:2px;background:var(--mood);
+  box-shadow:0 0 14px var(--mood);animation:blip 3.2s infinite;
+}
+.vents{display:flex;flex-direction:column;gap:4px}
+.vents i{display:block;width:44px;height:3px;border-radius:2px;background:#333a55}
+.robot-says{margin:0;text-align:center;font-size:17px;min-height:26px;color:#c7cde8}
 .load-readout{display:flex;gap:10px;align-items:baseline;color:var(--muted)}
 .load-readout strong{color:var(--mood-soft);font-size:22px}
 
-/* mood-specific eyes */
-body[data-mood="feliz"] .eye{height:60px;border-radius:50% 50% 45% 45%}
-body[data-mood="feliz"] .mouth{height:34px;width:110px}
-body[data-mood="enfermo"] .pupil{width:44px;height:44px;transform:translate(-50%,-40%) }
-body[data-mood="enfermo"] .eye .lid.top{height:24%}
-body[data-mood="enfermo"] .mouth{border-radius:40px 40px 0 0;height:10px;width:70px}
-body[data-mood="estresado"] .pupil{width:30px;height:30px;animation:jitter .35s infinite}
-body[data-mood="estresado"] .lid.top{height:26%;transform:rotate(-8deg)}
-body[data-mood="estresado"] .mouth{height:8px;border-radius:6px;width:80px}
-body[data-mood="desanimado"] .lid.top{height:45%}
-body[data-mood="desanimado"] .pupil{width:48px;height:48px;transform:translate(-50%,-25%)}
-body[data-mood="desanimado"] .mouth{height:8px;border-radius:6px;width:60px}
-body[data-mood="triste"] .lid.top{height:38%;transform:rotate(6deg)}
-body[data-mood="triste"] .pupil{transform:translate(-50%,-20%)}
-body[data-mood="triste"] .tear{opacity:1;animation:drop 2.2s infinite}
-body[data-mood="triste"] .mouth{border-radius:40px 40px 0 0;height:26px;width:90px}
-body[data-mood="enojado"] .lid.top{height:42%;transform:rotate(0)}
-body[data-mood="enojado"] #eyeL .lid.top{transform:rotate(14deg)}
-body[data-mood="enojado"] #eyeR .lid.top{transform:rotate(-14deg)}
-body[data-mood="enojado"] .pupil{width:40px;height:40px}
-body[data-mood="enojado"] .mouth{border-radius:40px 40px 0 0;height:22px;width:100px}
-body[data-mood="nervioso"] .eye{animation:shake .28s infinite}
-body[data-mood="nervioso"] .pupil{width:34px;height:34px}
-body[data-mood="nervioso"] .mouth{height:12px;width:76px;border-radius:8px;animation:shake .28s infinite}
-@keyframes jitter{0%,100%{transform:translate(-52%,-50%)}50%{transform:translate(-48%,-52%)}}
-@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
-@keyframes drop{0%{opacity:0;transform:translate(-50%,-30px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,26px) scale(1)}}
+/* expresiones: los LED del visor cambian de forma por estado */
+body[data-mood="feliz"] .eye{height:22px;border-radius:3px 3px 14px 14px}
+body[data-mood="feliz"] .grill i:nth-child(2),
+body[data-mood="feliz"] .grill i:nth-child(4){height:10px;background:var(--mood)}
+body[data-mood="feliz"] .grill i:nth-child(3){height:14px;background:var(--mood)}
+
+body[data-mood="enfermo"] .eye{height:16px;opacity:.65;animation:flicker 3.4s infinite}
+body[data-mood="enfermo"] .grill i:nth-child(2){height:9px}
+
+body[data-mood="estresado"] .eye{width:52px;height:34px;animation:vibrate .3s infinite}
+body[data-mood="estresado"] .grill i{height:9px;background:var(--mood)}
+
+body[data-mood="desanimado"] .eye{height:10px;opacity:.8}
+body[data-mood="desanimado"] .grill i:nth-child(3){height:3px}
+
+body[data-mood="triste"] .eye{height:14px;border-radius:14px 14px 3px 3px}
+body[data-mood="triste"] #eyeL{transform:rotate(-9deg)}
+body[data-mood="triste"] #eyeR{transform:rotate(9deg)}
+body[data-mood="triste"] .grill i:nth-child(3){height:8px;background:var(--mood)}
+
+body[data-mood="enojado"] .eye{height:18px}
+body[data-mood="enojado"] #eyeL{transform:skewY(11deg)}
+body[data-mood="enojado"] #eyeR{transform:skewY(-11deg)}
+body[data-mood="enojado"] .grill i{height:8px;background:var(--mood)}
+
+body[data-mood="nervioso"] .eye{width:44px;height:30px;animation:vibrate .18s infinite}
+body[data-mood="nervioso"] .grill i:nth-child(odd){height:8px;background:var(--mood)}
+
+@keyframes vibrate{0%,100%{margin-left:0}25%{margin-left:-2px}75%{margin-left:2px}}
+@keyframes flicker{0%,88%,100%{opacity:.65}90%{opacity:.15}92%{opacity:.6}94%{opacity:.2}}
 
 /* ---------- Moods ---------- */
 .mood-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
@@ -206,10 +214,10 @@ input:focus{outline:2px solid var(--mood);outline-offset:1px}
 .alert-robot{display:flex;justify-content:center;margin-bottom:14px}
 .alert-eyes{display:flex;gap:22px}
 .alert-eyes span{
-  width:46px;height:46px;border-radius:50%;background:var(--mood);
-  box-shadow:0 0 26px var(--mood);animation:blinkAlert .8s infinite alternate;
+  width:56px;height:20px;border-radius:3px;background:var(--mood);
+  box-shadow:0 0 26px var(--mood);animation:blinkAlert .7s infinite alternate;
 }
-@keyframes blinkAlert{from{transform:scale(1)}to{transform:scale(.72)}}
+@keyframes blinkAlert{from{opacity:1}to{opacity:.25}}
 .alert-kicker{margin:0;color:var(--mood-soft);letter-spacing:2px;text-transform:uppercase;font-size:13px}
 .alert-box h3{margin:8px 0 4px;font-size:24px}
 .alert-time{margin:0;color:var(--muted)}

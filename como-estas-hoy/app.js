@@ -155,63 +155,76 @@ function beep() {
 let miniWin = null;
 let miniCanvas = null;
 
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+const EYE_SHAPE = {
+  feliz:      { w: 1.00, h: 0.60, tilt: 0,     r: 0.35 },
+  enfermo:    { w: 1.00, h: 0.42, tilt: 0,     r: 0.10, dim: 0.65 },
+  estresado:  { w: 0.74, h: 0.92, tilt: 0,     r: 0.10, shake: 2 },
+  desanimado: { w: 1.00, h: 0.26, tilt: 0,     r: 0.10, dim: 0.8 },
+  triste:     { w: 1.00, h: 0.38, tilt: 0.16,  r: 0.30 },
+  enojado:    { w: 1.00, h: 0.50, tilt: -0.20, r: 0.10 },
+  nervioso:   { w: 0.62, h: 0.80, tilt: 0,     r: 0.10, shake: 3 },
+};
+
 function drawEyes(ctx, w, h, mood, alerting, t) {
   const m = MOODS[mood];
+  const s = EYE_SHAPE[mood];
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#10142a';
+
+  // chasis + visor
+  ctx.fillStyle = '#12172a';
   ctx.fillRect(0, 0, w, h);
+  const vw = w * 0.82, vh = h * 0.56;
+  const vx = (w - vw) / 2, vy = (h - vh) / 2;
+  ctx.fillStyle = '#070a14';
+  ctx.strokeStyle = '#333b57';
+  ctx.lineWidth = 1;
+  roundRect(ctx, vx, vy, vw, vh, 6);
+  ctx.fill();
+  ctx.stroke();
 
+  const eyeW = vw * 0.32 * s.w;
+  const eyeH = vh * 0.5 * s.h;
   const cy = h / 2;
-  const r = Math.min(w / 6, h / 3);
-  const gap = r * 2.6;
-  const jitter = mood === 'nervioso' ? Math.sin(t / 60) * 3 : 0;
-  const blink = alerting ? (Math.sin(t / 200) > 0 ? 1 : 0.35) : 1;
+  const shake = s.shake ? Math.sin(t / 45) * s.shake : 0;
+  const dim = (s.dim || 1) * (alerting && Math.sin(t / 180) < 0 ? 0.25 : 1);
 
+  ctx.save();
+  ctx.globalAlpha = dim;
+  ctx.fillStyle = m.color;
+  ctx.shadowColor = m.color;
+  ctx.shadowBlur = 22;
   [-1, 1].forEach((side) => {
-    const cx = w / 2 + side * gap / 2 + jitter;
+    const cx = w / 2 + side * vw * 0.21 + shake;
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#05070f';
+    ctx.translate(cx, cy);
+    ctx.rotate(side * s.tilt);
+    roundRect(ctx, -eyeW / 2, -eyeH / 2, eyeW, eyeH, eyeH * s.r);
     ctx.fill();
-    ctx.clip();
-
-    const pr = r * (mood === 'estresado' || mood === 'nervioso' ? 0.4 : mood === 'enojado' ? 0.5 : 0.7) * blink;
-    const grd = ctx.createRadialGradient(cx - pr / 3, cy - pr / 3, pr / 6, cx, cy, pr);
-    grd.addColorStop(0, '#ffffff');
-    grd.addColorStop(0.35, m.color);
-    grd.addColorStop(1, m.color);
-    ctx.beginPath();
-    ctx.arc(cx, cy + (mood === 'triste' || mood === 'desanimado' ? r * 0.2 : 0), pr, 0, Math.PI * 2);
-    ctx.fillStyle = grd;
-    ctx.shadowColor = m.color;
-    ctx.shadowBlur = 25;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // párpados por estado
-    ctx.fillStyle = '#10142a';
-    const lid = mood === 'desanimado' ? 0.5 : mood === 'triste' ? 0.4 : mood === 'enfermo' ? 0.3 : mood === 'enojado' ? 0.42 : mood === 'feliz' ? 0.25 : 0;
-    if (lid) {
-      ctx.save();
-      ctx.translate(cx, cy - r);
-      if (mood === 'enojado') ctx.rotate(side * -0.25);
-      if (mood === 'triste') ctx.rotate(side * 0.18);
-      ctx.fillRect(-r * 1.6, -r, r * 3.2, r + r * 2 * lid);
-      ctx.restore();
-    }
-    if (mood === 'feliz') {
-      ctx.fillStyle = '#10142a';
-      ctx.fillRect(cx - r, cy + r * 0.55, r * 2, r);
-    }
     ctx.restore();
   });
+  ctx.restore();
+
+  // rejilla inferior
+  ctx.fillStyle = alerting ? m.color : '#3d4562';
+  for (let i = 0; i < 5; i++) {
+    ctx.fillRect(w / 2 - 22 + i * 10, h - Math.max(14, h * 0.12), 4, 4);
+  }
 
   if (alerting) {
     ctx.fillStyle = m.color;
-    ctx.font = `bold ${Math.round(h * 0.13)}px Segoe UI, sans-serif`;
+    ctx.font = `bold ${Math.round(h * 0.11)}px Segoe UI, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText('¡Pendiente!', w / 2, h - 12);
+    ctx.fillText('PENDIENTE', w / 2, h - Math.max(4, h * 0.03));
   }
 }
 

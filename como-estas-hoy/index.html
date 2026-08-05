@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cómo estás hoy?</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-mood="feliz">
+<div class="bg-glow"></div>
+
+<header class="topbar">
+  <h1>¿Cómo estás hoy?</h1>
+  <div class="topbar-actions">
+    <span id="clock" class="clock">--:--</span>
+    <button id="miniBtn" class="ghost-btn" title="Abrir ventana flotante con los ojos del robot">Ventana flotante</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="card robot-card">
+    <div id="robotStage" class="robot-stage">
+      <div class="robot">
+        <div class="antenna"><span class="antenna-ball"></span></div>
+        <div class="head">
+          <div class="eyes">
+            <div class="eye" id="eyeL"><div class="pupil"><span class="shine"></span></div><div class="lid top"></div><div class="lid bottom"></div><div class="tear"></div></div>
+            <div class="eye" id="eyeR"><div class="pupil"><span class="shine"></span></div><div class="lid top"></div><div class="lid bottom"></div><div class="tear"></div></div>
+          </div>
+          <div class="mouth"></div>
+        </div>
+        <div class="body">
+          <div class="chest-light"></div>
+        </div>
+      </div>
+    </div>
+    <p id="robotSays" class="robot-says">Cuéntame cómo te sientes hoy.</p>
+    <div class="load-readout">
+      <span>Carga de trabajo</span>
+      <strong id="loadReadout">50%</strong>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Estado de ánimo</h2>
+    <div id="moodGrid" class="mood-grid"></div>
+
+    <h2 class="mt">Carga de trabajo</h2>
+    <input id="loadRange" class="range" type="range" min="0" max="100" step="5" value="50">
+    <div class="range-labels"><span>Ligera</span><span>Media</span><span>Al tope</span></div>
+    <p id="loadAdvice" class="advice">Todo bajo control.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pendientes</h2>
+    <form id="todoForm" class="todo-form">
+      <input id="todoText" type="text" placeholder="¿Qué tienes pendiente?" required maxlength="120">
+      <input id="todoTime" type="time" required>
+      <button class="primary-btn" type="submit">Agregar</button>
+    </form>
+    <ul id="todoList" class="todo-list"></ul>
+    <p id="emptyMsg" class="empty">Sin pendientes por ahora.</p>
+  </section>
+</main>
+
+<div id="alertOverlay" class="alert-overlay" hidden>
+  <div class="alert-box">
+    <div class="alert-robot">
+      <div class="alert-eyes"><span></span><span></span></div>
+    </div>
+    <p class="alert-kicker">¡Pendiente en su hora!</p>
+    <h3 id="alertText">Pendiente</h3>
+    <p id="alertTime" class="alert-time"></p>
+    <div class="alert-actions">
+      <button id="hiFiveBtn" class="hifive-btn">🖐️ ¡Chócalas!</button>
+      <button id="doneBtn" class="primary-btn" disabled>Completado</button>
+      <button id="snoozeBtn" class="ghost-btn">Posponer 5 min</button>
+    </div>
+    <p id="hiFiveHint" class="hint">Primero chócalas con el robot para poder marcarlo como completado.</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

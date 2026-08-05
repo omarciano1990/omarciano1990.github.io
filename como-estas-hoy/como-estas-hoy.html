@@ -368,10 +368,14 @@ function setLoad(value) {
 const saveTodos = () => localStorage.setItem('todos', JSON.stringify(state.todos));
 
 function addTodo(text, time) {
-  state.todos.push({ id: crypto.randomUUID(), text, time, done: false, alertedFor: null });
-  state.todos.sort((a, b) => a.time.localeCompare(b.time));
+  state.todos.push({ id: crypto.randomUUID(), text, time, done: false, alertedFor: null, snoozeUntil: null });
+  sortTodos();
   saveTodos();
   renderTodos();
+}
+
+function sortTodos() {
+  state.todos.sort((a, b) => a.time.localeCompare(b.time));
 }
 
 function renderTodos() {
@@ -383,10 +387,11 @@ function renderTodos() {
     const li = document.createElement('li');
     li.className = 'todo-item' + (t.done ? ' done' : '') + (!t.done && t.time <= now ? ' due' : '');
     li.innerHTML = `
-      <span class="t-time">${t.time}</span>
+      <span class="t-time"></span>
       <span class="t-text"></span>
       <span class="t-state">${t.done ? 'completado ✔' : (t.time <= now ? 'vencido' : 'pendiente')}</span>
       <button class="icon-btn" title="Eliminar">🗑️</button>`;
+    li.querySelector('.t-time').textContent = t.time;
     li.querySelector('.t-text').textContent = t.text;
     li.querySelector('.icon-btn').addEventListener('click', () => {
       state.todos = state.todos.filter((x) => x.id !== t.id);
@@ -408,13 +413,20 @@ function checkDue() {
   if (state.alerting) return;
   const now = nowHHMM();
   const today = new Date().toDateString();
-  const due = state.todos.find((t) => !t.done && t.time <= now && t.alertedFor !== today);
+  const due = state.todos.find((t) => {
+    if (t.done) return false;
+    if (t.snoozeUntil) return Date.now() >= t.snoozeUntil;
+    return t.time <= now && t.alertedFor !== today;
+  });
   if (due) triggerAlert(due);
 }
 
 function triggerAlert(todo) {
   state.alerting = todo.id;
   state.hiFived = false;
+  todo.snoozeUntil = null;
+  todo.alertedFor = new Date().toDateString();
+  saveTodos();
   $('alertText').textContent = todo.text;
   $('alertTime').textContent = 'Programado para las ' + todo.time;
   $('doneBtn').disabled = true;
@@ -431,17 +443,19 @@ function closeAlert() {
   state.hiFived = false;
 }
 
+let audioCtx = null;
 function beep() {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume?.();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
     o.type = 'sine';
     o.frequency.value = 660;
     g.gain.value = 0.08;
-    o.connect(g).connect(ctx.destination);
+    o.connect(g).connect(audioCtx.destination);
     o.start();
-    o.stop(ctx.currentTime + 0.35);
+    o.stop(audioCtx.currentTime + 0.35);
   } catch (_) { /* audio no disponible */ }
 }
 
@@ -558,7 +572,9 @@ $('loadRange').addEventListener('input', (e) => setLoad(e.target.value));
 
 $('todoForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  addTodo($('todoText').value.trim(), $('todoTime').value);
+  const text = $('todoText').value.trim();
+  if (!text) { $('todoText').focus(); return; }
+  addTodo(text, $('todoTime').value);
   $('todoText').value = '';
   $('todoText').focus();
 });
@@ -567,8 +583,9 @@ $('miniBtn').addEventListener('click', openMiniWindow);
 
 $('hiFiveBtn').addEventListener('click', (e) => {
   state.hiFived = true;
-  e.currentTarget.classList.add('hit');
-  setTimeout(() => e.currentTarget.classList.remove('hit'), 500);
+  const btn = e.currentTarget;
+  btn.classList.add('hit');
+  setTimeout(() => btn.classList.remove('hit'), 500);
   $('doneBtn').disabled = false;
   $('hiFiveHint').textContent = '¡Chócalas! 🙌 Ahora puedes marcarlo como completado.';
 });
@@ -588,8 +605,11 @@ $('doneBtn').addEventListener('click', () => {
 $('snoozeBtn').addEventListener('click', () => {
   const todo = state.todos.find((t) => t.id === state.alerting);
   if (todo) {
-    const d = new Date(Date.now() + 5 * 60 * 1000);
+    const until = Date.now() + 5 * 60 * 1000;
+    const d = new Date(until);
+    todo.snoozeUntil = until;
     todo.time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    sortTodos();
     saveTodos();
   }
   closeAlert();

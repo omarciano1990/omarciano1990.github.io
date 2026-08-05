@@ -155,83 +155,107 @@ function beep() {
 let miniWin = null;
 let miniCanvas = null;
 
-function roundRect(ctx, x, y, w, h, r) {
+function poly(ctx, pts) {
   ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.closePath();
 }
 
 const EYE_SHAPE = {
-  feliz:      { w: 1.00, h: 0.60, tilt: 0,     r: 0.35 },
-  enfermo:    { w: 1.00, h: 0.42, tilt: 0,     r: 0.10, dim: 0.65 },
-  estresado:  { w: 0.74, h: 0.92, tilt: 0,     r: 0.10, shake: 2 },
-  desanimado: { w: 1.00, h: 0.26, tilt: 0,     r: 0.10, dim: 0.8 },
-  triste:     { w: 1.00, h: 0.38, tilt: 0.16,  r: 0.30 },
-  enojado:    { w: 1.00, h: 0.50, tilt: -0.20, r: 0.10 },
-  nervioso:   { w: 0.62, h: 0.80, tilt: 0,     r: 0.10, shake: 3 },
+  feliz:      { w: 1.00, h: 0.70, tilt: 0 },
+  enfermo:    { w: 1.00, h: 0.60, tilt: 0, dim: 0.6 },
+  estresado:  { w: 0.80, h: 1.15, tilt: 0, shake: 2 },
+  desanimado: { w: 1.00, h: 0.40, tilt: 0, dim: 0.75 },
+  triste:     { w: 1.00, h: 0.55, tilt: -1 },
+  enojado:    { w: 1.00, h: 1.00, tilt: 1 },
+  nervioso:   { w: 0.70, h: 1.05, tilt: 0, shake: 3 },
 };
 
+// Cabeza del EVA-01 dibujada a escala del lienzo
 function drawEyes(ctx, w, h, mood, alerting, t) {
   const m = MOODS[mood];
   const s = EYE_SHAPE[mood];
   ctx.clearRect(0, 0, w, h);
-
-  // chasis + visor
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, w, h);
+
   ctx.strokeStyle = '#ff6a00';
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, w - 2, h - 2);
   ctx.fillStyle = '#ff6a00';
   ctx.font = `bold ${Math.round(h * 0.1)}px Arial Narrow, sans-serif`;
   ctx.textAlign = 'left';
-  ctx.fillText('NERV', 10, Math.max(16, h * 0.14));
-  const vw = w * 0.82, vh = h * 0.56;
-  const vx = (w - vw) / 2, vy = (h - vh) / 2;
-  ctx.fillStyle = '#070a14';
-  ctx.strokeStyle = '#3a2a12';
-  ctx.lineWidth = 1;
-  roundRect(ctx, vx, vy, vw, vh, 6);
+  ctx.fillText('EVA-01', 10, Math.max(15, h * 0.14));
+
+  const cx = w / 2;
+  const hh = h * 0.74;                 // alto de la cabeza
+  const hw = hh * 0.9;                 // ancho de la cabeza
+  const top = h * 0.2;
+
+  // cuerno
+  ctx.fillStyle = '#d9dde6';
+  poly(ctx, [[cx, top - h * 0.16], [cx - hw * 0.06, top + 2], [cx + hw * 0.06, top + 2]]);
   ctx.fill();
-  ctx.stroke();
 
-  const eyeW = vw * 0.32 * s.w;
-  const eyeH = vh * 0.5 * s.h;
-  const cy = h / 2;
+  // casco
+  const g = ctx.createLinearGradient(0, top, 0, top + hh);
+  g.addColorStop(0, '#6f43a8');
+  g.addColorStop(0.45, '#4c2a7a');
+  g.addColorStop(1, '#2d1748');
+  ctx.fillStyle = g;
+  poly(ctx, [
+    [cx, top],
+    [cx + hw / 2, top + hh * 0.26],
+    [cx + hw * 0.42, top + hh * 0.74],
+    [cx + hw * 0.12, top + hh],
+    [cx - hw * 0.12, top + hh],
+    [cx - hw * 0.42, top + hh * 0.74],
+    [cx - hw / 2, top + hh * 0.26],
+  ]);
+  ctx.fill();
+
+  // cresta
+  ctx.fillStyle = 'rgba(138,95,196,.9)';
+  ctx.fillRect(cx - hw * 0.06, top + hh * 0.06, hw * 0.12, hh * 0.42);
+
+  // ojos
+  const eyeW = hw * 0.3 * s.w;
+  const eyeH = hh * 0.14 * s.h;
+  const ey = top + hh * 0.42;
   const shake = s.shake ? Math.sin(t / 45) * s.shake : 0;
-  const dim = (s.dim || 1) * (alerting && Math.sin(t / 180) < 0 ? 0.25 : 1);
-
   ctx.save();
-  ctx.globalAlpha = dim;
+  ctx.globalAlpha = (s.dim || 1) * (alerting && Math.sin(t / 180) < 0 ? 0.25 : 1);
   ctx.fillStyle = m.color;
   ctx.shadowColor = m.color;
-  ctx.shadowBlur = 22;
+  ctx.shadowBlur = 24;
   [-1, 1].forEach((side) => {
-    const cx = w / 2 + side * vw * 0.21 + shake;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(side * s.tilt);
-    roundRect(ctx, -eyeW / 2, -eyeH / 2, eyeW, eyeH, eyeH * s.r);
+    const ex = cx + side * hw * 0.19 + shake;
+    const tilt = s.tilt * side;
+    poly(ctx, [
+      [ex - side * eyeW / 2, ey - eyeH * 0.1 * tilt],
+      [ex + side * eyeW / 2, ey - eyeH / 2 + eyeH * 0.5 * tilt],
+      [ex + side * eyeW / 2, ey + eyeH * 0.2 + eyeH * 0.5 * tilt],
+      [ex - side * eyeW / 2, ey + eyeH * 0.6 - eyeH * 0.1 * tilt],
+    ]);
     ctx.fill();
-    ctx.restore();
   });
   ctx.restore();
 
-  // rejilla inferior
-  ctx.fillStyle = alerting ? m.color : '#3a2a12';
+  // mordaza
+  const mw = hw * 0.46, mx = cx - mw / 2, my = top + hh * 0.68;
+  ctx.fillStyle = '#d3d8e2';
+  poly(ctx, [[mx, my], [mx + mw, my], [mx + mw * 0.82, my + hh * 0.2], [mx + mw * 0.18, my + hh * 0.2]]);
+  ctx.fill();
+  ctx.fillStyle = alerting ? m.color : '#4a4f5e';
   for (let i = 0; i < 5; i++) {
-    ctx.fillRect(w / 2 - 22 + i * 10, h - Math.max(14, h * 0.12), 4, 4);
+    ctx.fillRect(mx + mw * 0.2 + i * mw * 0.14, my + hh * 0.03, mw * 0.07, hh * 0.13);
   }
 
   if (alerting) {
-    ctx.fillStyle = m.color;
-    ctx.font = `bold ${Math.round(h * 0.11)}px Segoe UI, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.fillText('PENDIENTE', w / 2, h - Math.max(4, h * 0.03));
+    ctx.fillStyle = '#ff6a00';
+    ctx.font = `bold ${Math.round(h * 0.11)}px Arial Narrow, sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText('警告', w - 10, Math.max(15, h * 0.14));
   }
 }
 

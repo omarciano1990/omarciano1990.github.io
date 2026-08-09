@@ -22,7 +22,8 @@ const PHRASES = [
   'Hazlo mal, hazlo otra vez, hazlo bien. En ese orden.',
 ];
 
-const STORAGE_KEY = 'hazlo-ya:routine';
+const STORAGE_KEY = 'hazlo-ya:session';
+const THUMB_MAX = 320;
 
 const els = {
   phrase: document.getElementById('phrase'),
@@ -45,6 +46,8 @@ const els = {
 
 let lastPhrase = '';
 let analysis = null;
+let thumb = null;
+let session = null;
 
 function newPhrase() {
   let phrase = lastPhrase;
@@ -415,8 +418,7 @@ function renderSkin(skin) {
   els.skin.querySelector('.check').textContent = `Autoevaluación: ${skin.check.join(' · ')}`;
 }
 
-function renderRoutine(blocks) {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+function renderRoutine(blocks, saved = []) {
   els.routine.innerHTML = '';
   blocks.forEach((block, index) => {
     const li = document.createElement('li');
@@ -436,7 +438,7 @@ function renderRoutine(blocks) {
     li.classList.toggle('done', input.checked);
     input.addEventListener('change', () => {
       li.classList.toggle('done', input.checked);
-      saveRoutineState();
+      saveSession();
       updateProgress();
       if (input.checked) newPhrase();
     });
@@ -449,8 +451,43 @@ function routineInputs() {
   return Array.from(els.routine.querySelectorAll('input[type="checkbox"]'));
 }
 
-function saveRoutineState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(routineInputs().map((input) => input.checked)));
+/* La sesión (referencia analizada, ajustes, prácticas elegidas y avance) se guarda
+   completa para poder restaurar la pantalla tal cual tras recargar la página. */
+function saveSession() {
+  if (!session) return;
+  session.checks = routineInputs().map((input) => input.checked);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  } catch (error) {
+    localStorage.removeItem(STORAGE_KEY);
+  }
+}
+
+function restoreSession() {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  } catch (error) {
+    saved = null;
+  }
+  if (!saved || !saved.analysis || !Array.isArray(saved.drillIds)) return;
+
+  const drills = saved.drillIds.map((id) => DRILL_CATALOG.find((drill) => drill.id === id)).filter(Boolean);
+  if (drills.length !== 3) return;
+
+  session = saved;
+  analysis = saved.analysis;
+  els.level.value = saved.level;
+  els.minutes.value = String(saved.minutes);
+  if (saved.thumb) {
+    els.previewImg.src = saved.thumb;
+    showTraits(analysis);
+    els.generateBtn.disabled = false;
+  }
+  renderDrills(drills);
+  renderSkin(buildSkinPractice(analysis, saved.level));
+  renderRoutine(buildRoutine(analysis, saved.level, saved.minutes), saved.checks || []);
+  els.results.hidden = false;
 }
 
 function updateProgress() {
@@ -462,19 +499,34 @@ function updateProgress() {
 
 /* ---------------- Flujo ---------------- */
 
+function showTraits(a) {
+  els.traits.innerHTML = '';
+  describeTraits(a).forEach((trait) => {
+    const li = document.createElement('li');
+    li.textContent = trait;
+    els.traits.appendChild(li);
+  });
+  els.preview.hidden = false;
+}
+
+/* Miniatura ligera para que la referencia sobreviva al recargar sin llenar el localStorage. */
+function makeThumb(img) {
+  const scale = Math.min(1, THUMB_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.7);
+}
+
 function loadFile(file) {
   if (!file || !file.type.startsWith('image/')) return;
   const reader = new FileReader();
   reader.onload = () => {
     els.previewImg.onload = () => {
       analysis = analyzeImage(els.previewImg);
-      els.traits.innerHTML = '';
-      describeTraits(analysis).forEach((trait) => {
-        const li = document.createElement('li');
-        li.textContent = trait;
-        els.traits.appendChild(li);
-      });
-      els.preview.hidden = false;
+      thumb = makeThumb(els.previewImg);
+      showTraits(analysis);
       els.generateBtn.disabled = false;
     };
     els.previewImg.src = reader.result;
@@ -502,14 +554,17 @@ els.generateBtn.addEventListener('click', () => {
   if (!analysis) return;
   const level = els.level.value;
   const minutes = Number(els.minutes.value);
-  renderDrills(pickDrills(analysis));
+  const drills = pickDrills(analysis);
+  session = { analysis, level, minutes, drillIds: drills.map((drill) => drill.id), checks: [], thumb };
+  renderDrills(drills);
   renderSkin(buildSkinPractice(analysis, level));
-  localStorage.removeItem(STORAGE_KEY);
   renderRoutine(buildRoutine(analysis, level, minutes));
   els.results.hidden = false;
+  saveSession();
   newPhrase();
   els.results.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 els.phraseBtn.addEventListener('click', newPhrase);
 newPhrase();
+restoreSession();

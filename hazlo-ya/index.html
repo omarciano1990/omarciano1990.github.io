@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hazlo ya!! — práctica de tatuaje</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">hazlo ya!!</span>
+    <span class="brand-sub">estudio de práctica · lápiz · pluma · piel sintética</span>
+  </div>
+  <button id="phraseBtn" class="ghost-btn" title="Otra frase">otra frase</button>
+</header>
+
+<p id="phrase" class="phrase">La aguja no perdona la duda: respira, apoya la mano y traza.</p>
+
+<main class="layout">
+  <section class="card">
+    <h2>1 · Imagen de referencia</h2>
+    <label id="dropzone" class="dropzone" for="fileInput">
+      <input id="fileInput" type="file" accept="image/*" hidden>
+      <span class="dz-icon">＋</span>
+      <span class="dz-text">Arrastra tu referencia aquí o haz clic para elegirla</span>
+      <span class="dz-hint">La imagen se analiza en tu navegador; nunca se sube a ningún servidor.</span>
+    </label>
+
+    <div id="preview" class="preview" hidden>
+      <img id="previewImg" alt="Referencia elegida">
+      <ul id="traits" class="traits"></ul>
+    </div>
+
+    <div class="controls">
+      <label>Nivel
+        <select id="level">
+          <option value="principiante">Principiante</option>
+          <option value="intermedio" selected>Intermedio</option>
+          <option value="avanzado">Avanzado</option>
+        </select>
+      </label>
+      <label>Sesión
+        <select id="minutes">
+          <option value="30">30 min</option>
+          <option value="60" selected>60 min</option>
+          <option value="90">90 min</option>
+        </select>
+      </label>
+      <button id="generateBtn" class="primary-btn" disabled>Generar prácticas</button>
+    </div>
+  </section>
+
+  <section id="results" class="results" hidden>
+    <section class="card">
+      <h2>2 · Tres prácticas a lápiz o pluma</h2>
+      <div id="drills" class="drills"></div>
+    </section>
+
+    <section class="card">
+      <h2>3 · Práctica en piel sintética · máquina Pen</h2>
+      <article id="skin" class="skin"></article>
+    </section>
+
+    <section class="card">
+      <h2>4 · Rutina de la sesión</h2>
+      <p class="muted">Marca cada bloque al terminarlo. El avance se guarda en este navegador.</p>
+      <ol id="routine" class="routine"></ol>
+      <div class="progress"><div id="progressBar"></div></div>
+      <p id="progressText" class="muted">0 de 0 bloques</p>
+    </section>
+  </section>
+</main>
+
+<footer class="footer">Sin excusas: una hoja, una línea, otra línea. <strong>hazlo ya!!</strong></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
